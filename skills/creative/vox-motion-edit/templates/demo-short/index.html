@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/vox-kit/vox-fx.js"></script>
+    <link rel="stylesheet" href="assets/vox-kit/vox.css" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #f4eedf; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .scene { position: absolute; inset: 0; }
+      .vox-title, .vox-cap { font-family: "League Gothic", sans-serif; }
+      .vox-aside, .vox-label { font-family: "Playfair Display", serif; }
+      .cam { position: absolute; inset: 0; transform-origin: 50% 45%; }
+
+      /* S1 hook */
+      #s1-kicker { position: absolute; top: 520px; left: 60px; right: 140px; text-align: center; font-size: 96px; }
+      #s1-word { position: absolute; top: 650px; left: 60px; right: 140px; text-align: center; font-size: 190px; line-height: 1; }
+      #s1-sub { position: absolute; top: 900px; left: 60px; right: 140px; text-align: center; font-size: 64px; }
+
+      /* S2 article */
+      #s2 { opacity: 0; }
+      #s2-card { position: absolute; left: 80px; top: 300px; width: 820px; height: 1040px; padding: 70px 64px; }
+      #s2-mast { font-family: var(--vox-serif); font-size: 34px; letter-spacing: .3em; text-transform: uppercase; color: #5a524a; border-bottom: 2px solid #5a524a; padding-bottom: 14px; }
+      #s2-head { font-family: var(--vox-serif); font-weight: 700; font-size: 74px; line-height: 1.05; margin: 34px 0 30px; color: #262020; }
+      .s2-body { font-family: var(--vox-serif); font-size: 38px; line-height: 1.5; color: #373030; position: relative; }
+      #s2-label { position: absolute; left: 560px; top: 200px; font-size: 44px; opacity: 0; }
+
+      /* S3 collage */
+      #s3 { opacity: 0; }
+      .scrap { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; }
+      #s3-a { left: 120px; top: 360px; width: 520px; height: 640px; background: #1f4f6a; }
+      #s3-b { left: 420px; top: 560px; width: 480px; height: 380px; font-size: 180px; }
+      #s3-c { left: 100px; top: 820px; width: 780px; height: 200px; font-size: 92px; }
+      #s3-stamp { position: absolute; left: 330px; top: 520px; width: 160px; height: 160px; border-radius: 50%; background: var(--vox-red); }
+      #s3-rings { position: absolute; inset: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <filter id="vox-roughen" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence id="vox-roughen-noise" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" /></filter>
+          <filter id="vox-pen" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><feTurbulence id="vox-pen-noise" type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="1" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G" /></filter>
+          <filter id="vox-hl" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><feTurbulence id="vox-hl-noise" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n1" /><feDisplacementMap in="SourceGraphic" in2="n1" scale="3" xChannelSelector="R" yChannelSelector="G" result="d1" /><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="4" result="n2" /><feDisplacementMap in="d1" in2="n2" scale="7" xChannelSelector="R" yChannelSelector="G" /></filter>
+          <filter id="vox-ink" x="-3%" y="-10%" width="106%" height="120%"><feTurbulence id="vox-ink-noise" type="fractalNoise" baseFrequency="0.6" numOctaves="3" seed="2" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="d" /><feGaussianBlur in="d" stdDeviation="0.5" /></filter>
+          <filter id="vox-edge" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence id="vox-edge-noise" type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="3" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" /></filter>
+        </defs>
+      </svg>
+
+      <div class="vox-paper" data-layout-ignore></div>
+      <div class="vox-grid" data-layout-ignore></div>
+
+      <!-- S1: hook -->
+      <div id="s1" class="scene">
+        <div id="s1-cam" class="cam">
+          <div id="s1-kicker" class="vox-title vox-ca">Look at this</div>
+          <div id="s1-word" class="vox-aside vox-ca"><span class="vox-ybox">texture.</span></div>
+          <div id="s1-sub" class="vox-title">Take it away and it feels sterile</div>
+          <svg class="vox-markup" viewBox="0 0 1080 1920">
+            <path id="s1-circle" class="red" pathLength="1" d="M140,760 C150,640 420,612 600,622 C800,632 960,660 950,770 C940,880 700,905 520,900 C330,895 150,880 132,790 C125,750 160,712 210,690" />
+            <path id="s1-arrow" class="red" pathLength="1" d="M930,1060 C900,990 860,930 800,880 M800,880 L812,940 M800,880 L860,895" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- S2: document with pen, highlighter, contrast callout -->
+      <div id="s2" class="scene">
+        <div id="s2-cam" class="cam">
+          <div id="s2-card" class="vox-card">
+            <div id="s2-mast">The Daily Ledger</div>
+            <div id="s2-head" class="vox-ink">Why everything on screen feels so digital</div>
+            <div class="s2-body vox-ink" id="s2-p1">Designers who add paper, ink and grain make the viewer feel they are looking at the evidence itself.</div>
+            <div class="s2-body vox-ink" id="s2-p2" style="margin-top:22px">Small imperfections are what make an image feel found, not made.</div>
+          </div>
+          <svg class="vox-markup" viewBox="0 0 1080 1920">
+            <path id="s2-under" class="pen" pathLength="1" d="M140,702 C200,698 260,705 320,700 C345,698 362,701 378,699" />
+            <path id="s2-hl" class="hl" pathLength="1" style="stroke-width:44" d="M140,942 L832,939" />
+          </svg>
+        </div>
+        <div id="s2-label" class="vox-label">Look here</div>
+      </div>
+
+      <!-- S3: collage pop-in + rings -->
+      <div id="s3" class="scene">
+        <div id="s3-cam" class="cam">
+          <div id="s3-a" class="scrap vox-cutout"></div>
+          <div id="s3-b" data-layout-allow-overlap data-layout-allow-occlusion class="scrap vox-card vox-cutout vox-title">1991</div>
+          <div id="s3-c" data-layout-allow-overlap data-layout-allow-occlusion class="scrap vox-card vox-cutout vox-aside">cut, not placed</div>
+          <svg id="s3-rings" viewBox="0 0 1080 1920" style="mix-blend-mode:screen">
+            <circle class="ring" cx="410" cy="600" r="0" fill="none" stroke="#fff" stroke-width="8" />
+            <circle class="ring" cx="410" cy="600" r="0" fill="none" stroke="#fff" stroke-width="8" />
+            <circle class="ring" cx="410" cy="600" r="0" fill="none" stroke="#fff" stroke-width="8" />
+          </svg>
+          <div id="s3-stamp" class="vox-cutout"></div>
+        </div>
+      </div>
+
+      <!-- finishing stack -->
+      <div class="vox-tex halftone" data-layout-ignore></div>
+      <div class="vox-tex leak" style="opacity:.6" data-layout-ignore></div>
+      <div class="vox-vignette" data-layout-ignore></div>
+      <div class="vox-grain-wrap" data-layout-ignore><div id="grain" class="vox-grain"></div></div>
+      <div id="flick" class="vox-flicker" data-layout-ignore></div>
+
+      <!-- captions: 1-3 words, hard swaps -->
+      <div class="vox-caps" id="caps" data-layout-allow-caption-zone>
+        <div id="cap-001" class="clip vox-cap pill" data-start="0" data-duration="1.40" data-track-index="20">Look at this</div>
+        <div id="cap-002" class="clip vox-cap pill" data-start="1.40" data-duration="0.70" data-track-index="20">Texture</div>
+        <div id="cap-003" class="clip vox-cap pill" data-start="2.10" data-duration="1.10" data-track-index="20">Feels sterile</div>
+        <div id="cap-004" class="clip vox-cap pill" data-start="3.20" data-duration="1.00" data-track-index="20">Underline it</div>
+        <div id="cap-005" class="clip vox-cap pill" data-start="4.20" data-duration="1.00" data-track-index="20">Highlight it</div>
+        <div id="cap-006" class="clip vox-cap pill" data-start="5.20" data-duration="1.80" data-track-index="20">Then dim the rest</div>
+        <div id="cap-007" class="clip vox-cap pill" data-start="7.00" data-duration="2.90" data-track-index="20">Cut, not placed</div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const V = window.VoxFX;
+      const D = 10;
+
+      // global finishing: moving grain, 2 Hz exposure flicker, boiling markups at 4/s
+      V.grain(tl, "#grain", 0, D, { fps: 24 });
+      V.flicker(tl, "#flick", 0, D, { hz: 2, amp: 0.06 });
+      V.boil(tl, "#vox-pen-noise", 0, D, 4);
+      V.boil(tl, "#vox-hl-noise", 0, D, 4);
+      V.boil(tl, "#vox-ink-noise", 0, D, 4);
+
+      // S1 hook: slow push on twos, red circle + arrow draw on
+      tl.fromTo("#s1-cam", { scale: 1 }, { scale: 1.08, duration: 3.2, ease: V.stepped("sine.inOut", 3.2, 12) }, 0);
+      V.drawOn(tl, "#s1-circle", 0.5, 0.9);
+      V.drawOn(tl, "#s1-arrow", 1.2, 0.5);
+
+      // cut the curve into S2 at 3.2 (peak velocity on the cut)
+      V.peakCut(tl, "#s1", "#s2", 3.2, { duration: 0.7, scale: 1.7 });
+      V.drawOn(tl, "#s2-under", 3.5, 0.9);
+      V.drawOn(tl, "#s2-hl", 4.3, 0.9, "none"); // reading pace, no speed-up
+      V.contrastCallout(tl, ["#s2-p1", "#s2-head"], "#s2-cam", null, 5.2, { to: 0.2, scale: 1.1 });
+      V.cutOn(tl, "#s2-label", 5.6, true); // label hard-cuts on
+
+      // S3 collage: peak cut, then pieces pop on, stamp rings, stop-motion jitter
+      V.peakCut(tl, "#s2", "#s3", 7.0, { duration: 0.7, scale: 1.7 });
+      V.popIn(tl, ["#s3-a", "#s3-b", "#s3-c", "#s3-stamp"], 7.1, 0.14);
+      V.jitter(tl, "#s3-b", 7.5, 2.4, { hz: 2, amp: 5, rot: 0 });
+      V.jitter(tl, "#s3-c", 7.6, 2.3, { hz: 2, amp: 4, rot: 0, seed: 9 });
+      V.rings(tl, "#s3-rings .ring", 7.6, 2.4, { period: 1.2, r: 330 });
+
+      tl.set({}, {}, D);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

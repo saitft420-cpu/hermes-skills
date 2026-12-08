@@ -1,0 +1,21 @@
+{
+  "episode": "<page> · Ep N · <topic>",
+  "goal": "After watching, the viewer understands that ___.",
+  "fact_table_from": "/abs/path/SCRIPT.md",
+  "sources_dir": "/abs/path/sources",
+  "extra_fact_rows": [],
+  "title": "",
+  "chip": null,
+  "first_frame": "",
+  "beats": [
+    {"type": "premise", "voice": "", "facts": []},
+    {"type": "answer", "answers_hook": true, "voice": "", "facts": []},
+    {"type": "turn", "voice": "But ", "facts": []},
+    {"type": "step", "label": "1 · ", "voice": "", "facts": []},
+    {"type": "step", "label": "2 · ", "voice": "", "facts": []},
+    {"type": "step", "label": "3 · ", "voice": "", "facts": []},
+    {"type": "proof", "voice": "", "facts": []},
+    {"type": "takeaway", "voice": "", "facts": []},
+    {"type": "loop", "voice": "", "facts": []}
+  ]
+}

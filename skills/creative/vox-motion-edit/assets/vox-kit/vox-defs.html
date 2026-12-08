@@ -1,0 +1,53 @@
+<!-- vox-defs.html: paste ONCE per assembled page (e.g. in the first scene or index.html).
+     Filters are referenced from CSS as url(#vox-*). Boil any of them with
+     VoxFX.boil(tl, "#vox-pen-noise", start, dur, 4). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- thin lines / grids: Roughen Edges border 0.3 -->
+    <filter id="vox-roughen" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence id="vox-roughen-noise" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <!-- pen / marker / arrow: Roughen Edges border 3.5 on a 5 px stroke -->
+    <filter id="vox-pen" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+      <feTurbulence id="vox-pen-noise" type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="1" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <!-- highlighter: two displacements, small+sharp then large+low (hand wobble) -->
+    <filter id="vox-hl" filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+      <feTurbulence id="vox-hl-noise" type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n1" />
+      <feDisplacementMap in="SourceGraphic" in2="n1" scale="3" xChannelSelector="R" yChannelSelector="G" result="d1" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="4" result="n2" />
+      <feDisplacementMap in="d1" in2="n2" scale="7" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <!-- ink on paper text: displaced edges, a hair of bleed (blur 0.5) -->
+    <filter id="vox-ink" x="-3%" y="-10%" width="106%" height="120%">
+      <feTurbulence id="vox-ink-noise" type="fractalNoise" baseFrequency="0.6" numOctaves="3" seed="2" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="d" />
+      <feGaussianBlur in="d" stdDeviation="0.5" />
+    </filter>
+    <!-- torn / cut-out edge for collage photos and paper scraps -->
+    <filter id="vox-edge" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence id="vox-edge-noise" type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="3" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <!-- duotone: blacks -> petrol #1F4F6A, whites -> cream #F4EEDF (Tint, collage photos) -->
+    <filter id="vox-duotone" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.122 0.957" />
+        <feFuncG type="table" tableValues="0.310 0.933" />
+        <feFuncB type="table" tableValues="0.416 0.875" />
+      </feComponentTransfer>
+    </filter>
+    <!-- aged newsprint photo: blacks -> dark grey, whites -> newsprint (never pure B/W) -->
+    <filter id="vox-newsprint" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.16 0.91" />
+        <feFuncG type="table" tableValues="0.15 0.89" />
+        <feFuncB type="table" tableValues="0.14 0.84" />
+      </feComponentTransfer>
+    </filter>
+  </defs>
+</svg>

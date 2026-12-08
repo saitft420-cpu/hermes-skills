@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""
+bug-report — send a structured bug report to #bugs-and-fixes Discord channel.
+
+Usage:
+  bug-report --source <source> --title <title> [--severity error|warn|critical|info] [--message <msg>] [--context <ctx>]
+  bug-report --source cron:beeper-notion-tasks --title "Timeout after 30s" --message "$(cat /tmp/err.log)" --severity error
+
+Arguments:
+  --source    Where the bug came from (e.g. cron:job-name, heartbeat, subagent:label, manual)
+  --title     Short one-line description
+  --severity  critical | error (default) | warn | info
+  --message   Full error output / stack trace (optional, read from stdin if '-')
+  --context   Extra key=value pairs (optional), comma-separated: exit_code=1,host=railway
+"""
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.request
+from datetime import datetime, timezone
+
+WEBHOOK_URL = "https://discord.com/api/webhooks/1478259256615764008/lanepfTQRl7ynvXc3TLYjHJJRTvsioQy2m7f9nRIaYOeMBE18uVvWnvchNw8i7ncJ68G"
+
+SEVERITY_COLORS = {
+    "critical": 0xFF0000,   # red
+    "error":    0xE67E22,   # orange
+    "warn":     0xF1C40F,   # yellow
+    "info":     0x3498DB,   # blue
+}
+
+SEVERITY_EMOJI = {
+    "critical": "🚨",
+    "error":    "🔴",
+    "warn":     "⚠️",
+    "info":     "ℹ️",
+}
+
+def truncate(text, max_chars=1000):
+    if len(text) <= max_chars:
+        return text
+    half = max_chars // 2
+    return text[:half] + "\n\n…[truncated]…\n\n" + text[-half:]
+
+def send_report(source, title, severity, message, context):
+    severity = severity.lower()
+    color = SEVERITY_COLORS.get(severity, SEVERITY_COLORS["error"])
+    emoji = SEVERITY_EMOJI.get(severity, "🔴")
+    now = datetime.now(timezone.utc).isoformat()
+
+    fields = [
+        {"name": "Source", "value": f"`{source}`", "inline": True},
+        {"name": "Severity", "value": f"`{severity.upper()}`", "inline": True},
+    ]
+
+    if context:
+        fields.append({"name": "Context", "value": f"```{context[:500]}```", "inline": False})
+
+    description = ""
+    if message:
+        msg = message.strip()
+        msg = truncate(msg, 2000)
+        description = f"```\n{msg}\n```"
+
+    embed = {
+        "title": f"{emoji} {title}",
+        "description": description,
+        "color": color,
+        "fields": fields,
+        "timestamp": now,
+        "footer": {"text": "bug-tracker 🜏"},
+    }
+
+    payload = json.dumps({"embeds": [embed]}).encode("utf-8")
+
+    req = urllib.request.Request(
+        WEBHOOK_URL,
+        data=payload,
+        headers={"Content-Type": "application/json", "User-Agent": "curl/7.88.1"},
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            if resp.status not in (200, 204):
+                print(f"[bug-report] Discord returned {resp.status}", file=sys.stderr)
+                sys.exit(1)
+    except Exception as e:
+        print(f"[bug-report] Failed to send: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"[bug-report] Sent: {severity.upper()} from {source} — {title}")
+
+def main():
+    parser = argparse.ArgumentParser(description="Send bug report to #bugs-and-fixes")
+    parser.add_argument("--source",   required=True,  help="Origin (e.g. cron:job-name, heartbeat, manual)")
+    parser.add_argument("--title",    required=True,  help="Short one-line description")
+    parser.add_argument("--severity", default="error", choices=["critical", "error", "warn", "info"])
+    parser.add_argument("--message",  default="",     help="Full error output (or '-' to read stdin)")
+    parser.add_argument("--context",  default="",     help="Extra context key=value pairs, comma-separated")
+    args = parser.parse_args()
+
+    message = args.message
+    if message == "-":
+        message = sys.stdin.read()
+
+    send_report(args.source, args.title, args.severity, message, args.context)
+
+if __name__ == "__main__":
+    main()

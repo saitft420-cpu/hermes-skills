@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# cron-wrap — run a command and auto-report failures to #bugs-and-fixes
+#
+# Usage:
+#   cron-wrap <job-name> <command> [args...]
+#
+# Example:
+#   cron-wrap "beeper-notion-tasks" python3 <repo>/scripts/beeper_notion_tasks.py
+#   cron-wrap "daily-reconstruction" bash <repo>/scripts/git-sync.sh
+#
+# On success: silent (exit 0)
+# On failure: sends error report via bug-report, then exits with original exit code
+
+set -euo pipefail
+
+if [[ $# -lt 2 ]]; then
+    echo "Usage: cron-wrap <job-name> <command> [args...]" >&2
+    exit 1
+fi
+
+JOB_NAME="$1"
+shift
+
+TMPOUT=$(mktemp /tmp/cron-wrap-XXXXXX.log)
+trap "rm -f $TMPOUT" EXIT
+
+START_TS=$(date +%s)
+
+# Run the command, capture combined stdout+stderr
+set +e
+"$@" >"$TMPOUT" 2>&1
+EXIT_CODE=$?
+set -e
+
+END_TS=$(date +%s)
+ELAPSED=$((END_TS - START_TS))
+
+if [[ $EXIT_CODE -eq 0 ]]; then
+    # Silent success
+    exit 0
+fi
+
+# Failure — report it
+OUTPUT=$(tail -c 3000 "$TMPOUT")  # last 3000 chars
+
+BUG_REPORT_BIN=$(command -v bug-report 2>/dev/null || echo "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/bug-report")
+
+"$BUG_REPORT_BIN" \
+    --source "cron:${JOB_NAME}" \
+    --title "Cron job failed: ${JOB_NAME}" \
+    --severity "error" \
+    --message "$OUTPUT" \
+    --context "exit_code=${EXIT_CODE},duration=${ELAPSED}s,cmd=$*"
+
+exit $EXIT_CODE

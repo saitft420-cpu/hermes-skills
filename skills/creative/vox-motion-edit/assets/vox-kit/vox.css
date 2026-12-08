@@ -1,0 +1,98 @@
+/* vox.css: look tokens + layer classes for the Vox / documentary motion style.
+ * Copy assets/vox-kit/ into the project; link with <link rel="stylesheet" href="assets/vox-kit/vox.css">
+ * (in a scene file, paste the rules into the scene's inline <style> instead).
+ * Values come from Chris Moran's breakdowns; see the skill's references/recipes.md.
+ */
+:root {
+  --vox-paper: #f4eedf;      /* never #fff: warm off-white (~4% sat) */
+  --vox-paper-cool: #edede8; /* grid paper */
+  --vox-news: #e8e3d6;       /* newsprint */
+  --vox-ink: #1e1e1e;        /* charcoal, never #000 */
+  --vox-text: #373030;       /* body text on paper */
+  --vox-yellow: #f5e61a;     /* Vox highlight box */
+  --vox-hl: #e6f21e;         /* highlighter, multiply */
+  --vox-pen: #2b4fb8;        /* blue ballpoint */
+  --vox-red: #c8161d;        /* caption pill / markup red */
+  --vox-petrol: #1f4f6a;     /* duotone shadow for collage photos */
+  --vox-cap-font: "League Gothic", "Oswald", sans-serif;
+  --vox-serif: "Playfair Display", "EB Garamond", serif;
+}
+
+/* ---- ground ---------------------------------------------------------------- */
+.vox-paper { position: absolute; inset: 0; background: var(--vox-paper) url("paper-cream.jpg") center / cover; }
+.vox-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(60, 60, 70, .16) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(60, 60, 70, .16) 2px, transparent 2px);
+  background-size: 72px 72px;
+  filter: url(#vox-roughen);
+}
+.vox-dark { position: absolute; inset: 0; background: #141414; }
+
+/* ---- texture stack (put above the art, below captions) ---------------------- */
+/* grey-centred textures -> overlay/soft-light; white-backed -> multiply; black-backed -> screen.
+   Control strength with contrast on the texture, not opacity (opacity muddies colour). */
+.vox-tex { position: absolute; inset: 0; pointer-events: none; background-size: cover; background-position: center; }
+.vox-tex.halftone { background-image: url("halftone-grunge.png"); mix-blend-mode: overlay; }
+.vox-tex.paper    { background-image: url("paper-grey.jpg"); mix-blend-mode: overlay; }
+.vox-tex.leak     { background-image: url("light-leak.jpg"); mix-blend-mode: screen; }
+.vox-tex.dust     { background-image: url("dust.png"); mix-blend-mode: screen; opacity: .7; }
+/* grain: oversized tile that VoxFX.grain() jumps every frame */
+.vox-grain-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: overlay; opacity: .55; }
+.vox-grain { position: absolute; inset: -512px; background: url("grain.png") repeat; background-size: 384px 384px; }
+.vox-vignette {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(ellipse 75% 65% at 50% 48%, transparent 55%, rgba(50, 35, 20, .38) 100%);
+}
+/* exposure flicker overlay: VoxFX.flicker() hops its opacity */
+.vox-flicker { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+/* CRT / screen recording: scanlines + black gaps (Venetian Blinds 90deg, width 8) */
+.vox-scanlines {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .35) 0 2px, transparent 2px 8px);
+}
+
+/* ---- type --------------------------------------------------------------------- */
+.vox-title { font-family: var(--vox-cap-font); text-transform: uppercase; color: var(--vox-ink); line-height: .9; letter-spacing: .01em; }
+.vox-aside { font-family: var(--vox-serif); font-style: italic; color: var(--vox-ink); }
+/* subtle chromatic aberration on graphics/text: ~1 px split (his 0.8 on graphics, 1.2 screens) */
+.vox-ca { text-shadow: -1px 0 rgba(230, 30, 30, .45), 1px 0 rgba(0, 170, 230, .45); }
+/* yellow highlight box behind a word (Vox wordmark box) */
+.vox-ybox { background: var(--vox-yellow); padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* ink-on-paper text: displaced edges + multiply so paper shows through */
+.vox-ink { mix-blend-mode: multiply; filter: url(#vox-ink); color: var(--vox-text); }
+/* label: white serif in a dark box ("Look here") */
+.vox-label { display: inline-block; font-family: var(--vox-serif); color: #fff; background: #1b1416; padding: .18em .45em; }
+/* key words revealed by a soft left->right wipe (animate --wipe -20% -> 120%) */
+.vox-wipe {
+  --wipe: -20%;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--wipe) - 8%), transparent calc(var(--wipe) + 8%));
+  mask-image: linear-gradient(90deg, #000 calc(var(--wipe) - 8%), transparent calc(var(--wipe) + 8%));
+}
+
+/* ---- captions (1-3 words, ALL CAPS, hard-swapped, no pop) -------------------- */
+/* Platform UI covers the bottom: hyperframes check flags caption boxes ending below ~1150-1200 px on 1080x1920.
+   Default 1040 px clears it; .orig puts them where Chris Moran does (~66%), accepting the warning. */
+.vox-caps { position: absolute; left: 0; right: 0; top: 1040px; display: flex; justify-content: center; pointer-events: none; }
+.vox-cap {
+  font-family: var(--vox-cap-font); text-transform: uppercase; color: #fff;
+  font-size: 92px; line-height: 1; padding: .1em .38em .06em; letter-spacing: .01em; white-space: nowrap;
+}
+.vox-cap.pill { background: var(--vox-red); border-radius: 999px; }             /* 2025 era */
+.vox-cap.chip { background: rgba(38, 38, 38, .86); border-radius: 6px; font-size: 64px; } /* 2026 era */
+.vox-caps.orig { top: 1250px; }
+
+/* ---- markups --------------------------------------------------------------------- */
+.vox-markup { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; mix-blend-mode: multiply; }
+.vox-markup path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.vox-markup .pen { stroke: var(--vox-pen); stroke-width: 6; filter: url(#vox-pen); }
+.vox-markup .red { stroke: var(--vox-red); stroke-width: 7; filter: url(#vox-pen); }
+.vox-markup .hl  { stroke: var(--vox-hl); stroke-linecap: butt; filter: url(#vox-hl); }
+.vox-markup.white { mix-blend-mode: normal; }
+.vox-markup.white path { stroke: #fff; }
+
+/* ---- collage / photos --------------------------------------------------------- */
+.vox-cutout { filter: url(#vox-edge) drop-shadow(0 6px 10px rgba(30, 20, 10, .28)); }
+.vox-duotone { filter: url(#vox-duotone); }
+.vox-card { background: var(--vox-paper) url("paper-cream.jpg") center / cover; box-shadow: 0 10px 24px rgba(30, 20, 10, .25), 0 1px 2px rgba(30, 20, 10, .3); }
